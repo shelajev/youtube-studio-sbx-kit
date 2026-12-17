@@ -4,6 +4,7 @@ agent: antigravity
 kits:
   - docker.io/sbx/antigravity:latest
   - docker.io/olegselajev241/sbx-chromium-display:2.0.3
+  - ./google-signin
   - ./youtube-studio
 sandboxOptions:
   display: true

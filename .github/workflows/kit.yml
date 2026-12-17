@@ -1,4 +1,4 @@
-name: Build and release Studio kit
+name: Build and release Google sign-in and Studio
 
 on:
   pull_request:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  IMAGE: docker.io/olegselajev241/sbx-youtube-studio
+  PREFIX: docker.io/olegselajev241/sbx
   FILE: youtube-studio/youtube-studio.yaml
 
 jobs:
@@ -26,6 +26,8 @@ jobs:
         run: |
           version=$(sed -nE 's/^version: "([0-9]+\.[0-9]+\.[0-9]+)"$/\1/p' "$FILE")
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          grep -Fxq "version: \"$version\"" google-signin/google-signin.yaml
+          grep -Fxq "  - google-signin@$version" google-signin/google-signin.yaml
           if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$version" ]]; then
             echo "Expected tag v$version" >&2
             exit 1
@@ -34,19 +36,24 @@ jobs:
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
       - name: Build both architectures without publishing
         run: |
-          docker buildx build --platform linux/amd64,linux/arm64 \
-            --file "$FILE" --output type=oci,dest="$RUNNER_TEMP/kit.tar" youtube-studio
-          test -s "$RUNNER_TEMP/kit.tar"
+          for kit in google-signin youtube-studio; do
+            docker buildx build --platform linux/amd64,linux/arm64 \
+              --file "$kit/$kit.yaml" --output type=oci,dest="$RUNNER_TEMP/$kit.tar" "$kit"
+            test -s "$RUNNER_TEMP/$kit.tar"
+          done
       - name: Sign in for a release tag
         if: github.event_name == 'push' && github.ref_type == 'tag'
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME || vars.DOCKERHUB_USERNAME }}
+          username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
       - name: Publish to Docker Hub
         if: github.event_name == 'push' && github.ref_type == 'tag'
         run: |
-          docker buildx build --platform linux/amd64,linux/arm64 \
-            --file "$FILE" --tag "$IMAGE:$VERSION" --tag "$IMAGE:latest" \
-            --provenance=mode=max --sbom=true --push youtube-studio
-          docker buildx imagetools inspect "$IMAGE:$VERSION"
+          for kit in google-signin youtube-studio; do
+            image="$PREFIX-$kit"
+            docker buildx build --platform linux/amd64,linux/arm64 \
+              --file "$kit/$kit.yaml" --tag "$image:$VERSION" --tag "$image:latest" \
+              --provenance=mode=max --sbom=true --push "$kit"
+            docker buildx imagetools inspect "$image:$VERSION"
+          done

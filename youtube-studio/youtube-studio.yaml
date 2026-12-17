@@ -8,23 +8,19 @@ licenses: [Apache-2.0]
 version: "0.2.0"
 requires:
   - chromium
+  - google-signin
   - chrome-devtools-mcp
 capabilities:
   - type: com.docker.sandbox/network-policy@1
     config:
       runtime:
         allow:
-          # Sign-in. The regional endpoint was observed in Estonia.
-          - accounts.google.com:443
-          - accounts.google.ee:443
           - accounts.youtube.com:443
           # Studio and channel resources.
           - studio.youtube.com:443
           - www.youtube.com:443
           - youtube.com:443
           - apis.google.com:443
-          - www.gstatic.com:443
-          - ssl.gstatic.com:443
           - fonts.gstatic.com:443
           - fonts.googleapis.com:443
           - i.ytimg.com:443

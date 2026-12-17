@@ -1,0 +1,23 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+displayName: Google sign-in for browser workflows
+description: Candidate Google account and static resource destinations for interactive sign-in, including the Estonian endpoint.
+sourceUrl: https://github.com/shelajev/youtube-studio-sbx-kit
+licenses: [Apache-2.0]
+version: "0.2.0"
+provides:
+  - google-signin@0.2.0
+capabilities:
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      runtime:
+        allow:
+          - accounts.google.com:443
+          # Observed in Estonia. Review other regional prompts individually.
+          - accounts.google.ee:443
+          - www.gstatic.com:443
+          - ssl.gstatic.com:443
+  - type: com.docker.sandbox/agent-context@1
+    config:
+      contentFile: ./context.md

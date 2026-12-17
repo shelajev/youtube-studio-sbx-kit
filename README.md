@@ -29,17 +29,24 @@ Try this with an account you have permission to use.
 
 Check the date range and one row against Studio. If the site prompts for authentication, take over yourself. The [agent instructions](youtube-studio/context.md) describe the task. They are guidance, not a read-only access control.
 
-## Why two kits?
+## Compose the browser, identity provider and application
 
-The [Chromium kit](https://github.com/shelajev/chromium-display-sbx-kit) provides `chromium` and `chrome-devtools-mcp`. The [Studio descriptor](youtube-studio/youtube-studio.yaml) requires both capabilities and supplies network grants and agent context. SBX checks the selected set at creation. It does not retrieve a provider for you. Another provider must also support the commands used in this walkthrough.
+| Mixin | Purpose |
+|---|---|
+| [Chromium](https://github.com/shelajev/chromium-display-sbx-kit) | Provides `chromium` and `chrome-devtools-mcp`. |
+| [Google sign-in](google-signin/README.md) | Provides `google-signin` through Google account destinations and instructions for manual authentication. |
+| [YouTube Studio](youtube-studio/youtube-studio.yaml) | Requires all three capabilities and adds YouTube account, dashboard and channel resources plus analytics guidance. |
+
+SBX checks the selected set at creation. It does not retrieve a provider for you.
 
 These are declarations in kit metadata. SBX does not scan the guest's PATH. A different kit can provide both names, or two kits can provide one each. The example entrypoint specifically expects `sbx-chrome` and `/opt/sbx-chromium/bin/sbx-browser-mcp`. Adapt it when swapping providers.
 
-After the first Docker Hub release, replace `./youtube-studio` in the environment file with `docker.io/olegselajev241/sbx-youtube-studio:0.2.0`. Keep the Chromium provider. To compose the mixin manually with another agent, for example Codex, use a separate sandbox.
+After the first Docker Hub release, replace the two local paths in the environment file with `docker.io/olegselajev241/sbx-google-signin:0.2.0` and `docker.io/olegselajev241/sbx-youtube-studio:0.2.0`. Keep the Chromium provider. To compose the mixins manually with another agent, for example Codex, use a separate sandbox.
 
 ```sh
 sbx run codex --name studio-codex --display \
   --kit docker.io/olegselajev241/sbx-chromium-display:2.0.3 \
+  --kit ./google-signin \
   --kit ./youtube-studio
 ```
 
@@ -72,14 +79,16 @@ sbx policy check network --sandbox studio-demo mail.google.com:443
 SBX builds the source kit during creation. For a separate local build, use Docker Buildx in a build environment with access to the v3 frontend. The descriptor is the build file. The context contains only the descriptor and agent instructions.
 
 ```sh
-docker buildx build --load --tag local/sbx-youtube-studio:0.2.0 \
-  --file youtube-studio/youtube-studio.yaml youtube-studio
+for kit in google-signin youtube-studio; do
+  docker buildx build --load --tag "local/sbx-$kit:0.2.0" \
+    --file "$kit/$kit.yaml" "$kit"
+done
 ```
 
 [GitHub Actions](.github/workflows/kit.yml) checks Linux amd64 and arm64 on pull requests and pushes to main. Those builds do not publish. Before releasing, test the checkout with a fresh sandbox as above.
 
-1. Prepare `olegselajev241/sbx-youtube-studio` on Docker Hub with the intended visibility. Set Actions secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` in GitHub. The username can also be a repository variable. Use a token with push access to the target repository.
-2. Update the descriptor version and examples together. Merge to main and wait for the build to pass.
+1. Prepare `olegselajev241/sbx-google-signin` and `olegselajev241/sbx-youtube-studio` on Docker Hub with the intended visibility. Set repository variable `DOCKERHUB_USERNAME` and Actions secret `DOCKERHUB_TOKEN`. Use a token with push access to both repositories.
+2. Update both descriptor versions, the version in the Google provider declaration and examples together. Merge to main and wait for the build to pass.
 3. Tag that commit with the matching stable version. For the initial release run `git tag v0.2.0` and `git push origin v0.2.0`. This publishes both `0.2.0` and `latest`. Only release newer versions because each release moves `latest`.
 4. Check the two platforms in the workflow output, then repeat the quickstart with the published reference and a fresh sandbox name.
 
