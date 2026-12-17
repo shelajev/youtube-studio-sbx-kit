@@ -1,0 +1,29 @@
+schemaVersion: "1"
+name: studio-demo
+agent: antigravity
+kits:
+  - docker.io/sbx/antigravity:latest
+  - docker.io/olegselajev241/sbx-chromium-display:2.0.3
+  - ./youtube-studio
+sandboxOptions:
+  display: true
+  skills: off
+  cpus: 4
+  memory: 8GiB
+
+# This entrypoint runs inside the guest, once per interactive agent launch.
+entrypoint:
+  - sh
+  - -ec
+  - |
+    config="$HOME/.gemini/config/mcp_config.json"
+    if [ ! -f "$config" ] || ! jq -e '.mcpServers | has("chrome-devtools")' "$config" >/dev/null; then
+      agy mcp add chrome-devtools /opt/sbx-chromium/bin/sbx-browser-mcp
+    fi
+    if [ ! -f "$HOME/.studio-opened" ]; then
+      sbx-chrome https://studio.youtube.com/ >/dev/null
+      touch "$HOME/.studio-opened"
+    fi
+    exec agy "$@"
+  - studio
+cmd: []

@@ -7,20 +7,21 @@ Give an agent a dedicated Chromium profile for one channel. Sign in yourself in 
 Use a local [Docker Sandboxes installation with v3 kits](https://docs.docker.com/ai/sandboxes/customize/) and a backend that supports `--display`. The example uses Antigravity and mounts no workspace. Run from the repository root.
 
 ```sh
-sbx create docker.io/sbx/antigravity:latest --name studio-demo --display \
-  --skills off --static-mcp none --cpus 4 --memory 8GiB \
-  --kit docker.io/olegselajev241/sbx-chromium-display:2.0.3 \
-  --kit ./youtube-studio
-sbx run --detach --name studio-demo
-sbx exec studio-demo agy mcp add chrome-devtools /opt/sbx-chromium/bin/sbx-browser-mcp
-sbx exec studio-demo sbx-chrome https://studio.youtube.com/
+sbx env run
 ```
 
-Sign in, complete MFA and choose the channel before starting the agent. Antigravity needs its own model access. The explicit MCP registration is needed with this Chromium release on a fresh Antigravity sandbox. It belongs to this agent pairing, so the site kit does not change agent settings.
+Review the plan. [sbxenv.yaml](sbxenv.yaml) selects Antigravity, Chromium and the local Studio kit, and enables Display. The guest entrypoint registers the Chrome DevTools MCP server if missing and opens Studio on first launch. Antigravity needs its own model access. Sign in to Studio yourself, complete MFA and choose the channel before giving the agent a task. Run the same command to return to the agent.
+
+**Optional clipboard access.** These settings apply across local SBX sandboxes and persist. Check the existing values and enable only the direction you need. The environment file leaves them alone.
 
 ```sh
-sbx run --name studio-demo
+sbx settings get clipboard.textPaste
+sbx settings get clipboard.textCopy
+sbx settings set clipboard.textPaste true  # host to display via paste gesture
+sbx settings set clipboard.textCopy true   # sandbox to host
 ```
+
+Restore previous overrides afterwards or use `sbx settings unset KEY` for a setting that previously used the default.
 
 Try this with an account you have permission to use.
 
@@ -32,7 +33,15 @@ Check the date range and one row against Studio. If the site prompts for authent
 
 The [Chromium kit](https://github.com/shelajev/chromium-display-sbx-kit) provides `chromium` and `chrome-devtools-mcp`. The [Studio descriptor](youtube-studio/youtube-studio.yaml) requires both capabilities and supplies network grants and agent context. SBX checks the selected set at creation. It does not retrieve a provider for you. Another provider must also support the commands used in this walkthrough.
 
-After the first Docker Hub release, replace the local `--kit ./youtube-studio` argument with `--kit docker.io/olegselajev241/sbx-youtube-studio:0.2.0`. Keep the Chromium argument.
+These are declarations in kit metadata. SBX does not scan the guest's PATH. A different kit can provide both names, or two kits can provide one each. The example entrypoint specifically expects `sbx-chrome` and `/opt/sbx-chromium/bin/sbx-browser-mcp`. Adapt it when swapping providers.
+
+After the first Docker Hub release, replace `./youtube-studio` in the environment file with `docker.io/olegselajev241/sbx-youtube-studio:0.2.0`. Keep the Chromium provider. To compose the mixin manually with another agent, for example Codex, use a separate sandbox.
+
+```sh
+sbx run codex --name studio-codex --display \
+  --kit docker.io/olegselajev241/sbx-chromium-display:2.0.3 \
+  --kit ./youtube-studio
+```
 
 ## Switch visibility
 
@@ -50,7 +59,7 @@ sbx exec studio-demo env SBX_CHROME_HEADLESS=0 sbx-chrome restart https://studio
 - Use a low-privilege channel account. Processes running as the same guest user can access session data. The agent can act with the account's permissions and its model provider may receive content. Keep sensitive data out of prompts and logs.
 - The allowlist reflects a Studio analytics trial. It includes an Estonian Google sign-in endpoint. Other regions may prompt for additional domains. Inspect requests locally and approve only destinations needed for your task. Rotating video playback servers, uploads, support and ad networks are outside this example.
 - The workload, other kits and inherited SBX rules can permit additional hosts. Check the effective policy before relying on isolation. Keep raw logs private.
-- To pause the sandbox, run `sbx stop studio-demo`. To discard the demo and its local profile, sign out, then run `sbx rm studio-demo`.
+- To pause the sandbox, run `sbx stop studio-demo`. To discard the demo and its local profile, sign out, then run `sbx env rm` from the repository root.
 
 ```sh
 sbx policy log studio-demo --type network
