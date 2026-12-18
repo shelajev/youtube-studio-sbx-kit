@@ -3,9 +3,9 @@ name: studio-demo
 agent: antigravity
 kits:
   - docker.io/sbx/antigravity:latest
-  - docker.io/olegselajev241/sbx-chromium-display:2.1.1
-  - docker.io/olegselajev241/sbx-google-signin:0.2.1
-  - docker.io/olegselajev241/sbx-youtube-studio:0.2.1
+  - docker.io/olegselajev241/sbx-chromium-display:2.2.1
+  - docker.io/olegselajev241/sbx-google-signin:0.2.2
+  - docker.io/olegselajev241/sbx-youtube-studio:0.2.2
 sandboxOptions:
   display: true
   skills: off
@@ -17,6 +17,9 @@ entrypoint:
   - sh
   - -ec
   - |
+    if [ "$(sbx-chrome automation)" = off ]; then
+      exec agy "$@"
+    fi
     config="$HOME/.gemini/config/mcp_config.json"
     if [ ! -f "$config" ] || ! jq -e '.mcpServers | has("chrome-devtools")' "$config" >/dev/null; then
       agy mcp add chrome-devtools /opt/sbx-chromium/bin/sbx-browser-mcp
