@@ -1,33 +1,37 @@
-# YouTube Studio for Docker Sandboxes
+# Which five videos brought in the most views?
 
-Give an agent a dedicated Chromium profile for one channel. Sign in yourself in the SBX Display window. Ask for a weekly view breakdown or compare your most watched videos. This community example uses the web session you open in the sandbox. It needs no personal browser profile or YouTube API key.
+You can ask an agent to check YouTube Studio without giving it your everyday browser profile. This example starts a separate Chromium browser in Docker Sandboxes (SBX). You sign in yourself and pick the channel.
 
-## Run from this checkout
+The Studio kit adds network access to Studio and instructions for reporting video metrics. The Google kit handles sign-in destinations.
 
-Use a local [Docker Sandboxes installation with v3 kits](https://docs.docker.com/ai/sandboxes/customize/) and a backend that supports `--display`. The example uses Antigravity and mounts no workspace. Run from the repository root.
+Use a channel account with the least access you need. The agent can act with that account's permissions. Its model provider may receive page content. Asking for a report doesn't enforce read-only access.
 
-```sh
-sbx env run
-```
+## Run YouTube Studio with your agent
 
-Review the plan. [sbxenv.yaml](sbxenv.yaml) selects Antigravity, Chromium and the local Studio kit, and enables Display. The guest entrypoint registers the Chrome DevTools MCP server if missing and opens Studio on first launch. Antigravity needs its own model access. Sign in to Studio yourself, complete MFA and choose the channel before giving the agent a task. Run the same command to return to the agent.
-
-**Optional clipboard access.** These settings apply across local SBX sandboxes and persist. Check the existing values and enable only the direction you need. The environment file leaves them alone.
+With a local SBX installation that supports Display and a configured Codex agent, run this from any directory. You don't need a checkout.
 
 ```sh
-sbx settings get clipboard.textPaste
-sbx settings get clipboard.textCopy
-sbx settings set clipboard.textPaste true  # host to display via paste gesture
-sbx settings set clipboard.textCopy true   # sandbox to host
+sbx run codex --name studio-review --display \
+  --kit docker.io/olegselajev241/sbx-chromium-display:2.1.0 \
+  --kit docker.io/olegselajev241/sbx-google-signin:0.2.1 \
+  --kit docker.io/olegselajev241/sbx-youtube-studio:0.2.1
 ```
 
-Restore previous overrides afterwards or use `sbx settings unset KEY` for a setting that previously used the default.
+SBX opens Chromium on your desktop and starts Codex in the terminal. Open https://studio.youtube.com/ in Chromium, complete sign-in and MFA yourself and select your channel. In the terminal, ask Codex this question.
 
-Try this with an account you have permission to use.
+> Which five published videos got the most views in the last 90 days? Give me the exact dates, views, watch hours and click-through rate. Flag missing values. Use only Studio and leave the channel unchanged.
 
-> In YouTube Studio, report the top five published videos by views in the last 90 days. Include the exact dates, views, watch hours and CTR. Mark missing values. Use only Studio, return the answer here and leave the channel unchanged.
+Check the date range and one row against Studio.
 
-Check the date range and one row against Studio. If the site prompts for authentication, take over yourself. The [agent instructions](youtube-studio/context.md) describe the task. They are guidance, not a read-only access control.
+## Why are there so many Google domains?
+
+Google sign-in can send you to a regional host. I saw `accounts.google.ee` in Estonia. The Google sign-in kit includes 187 exact Google Accounts hostnames on port 443, so you don't have to guess which one the sign-in flow will use. This grants access to those hosts across the sandbox. It doesn't grant access to every service on google.com.
+
+## Run the same kits with Antigravity
+
+If you have this checkout and model access for Antigravity, run `sbx env run` from the repository root. Review the plan before accepting it. [sbxenv.yaml](sbxenv.yaml) pulls all three kits from Docker Hub and mounts no workspace. It registers the Chrome DevTools MCP server if needed and opens Studio on first launch. Use the same command to return to the sandbox.
+
+The regular window is the default for Studio because sign-in can open popups. On macOS, if you want to close the window while the agent keeps working, try the [experimental detachable display](https://hub.docker.com/r/olegselajev241/sbx-chromium-display) in a separate sandbox. The bridge currently handles one window.
 
 ## Compose the browser, identity provider and application
 
@@ -41,30 +45,10 @@ SBX checks the selected set at creation. It does not retrieve a provider for you
 
 These are declarations in kit metadata. SBX does not scan the guest's PATH. A different kit can provide both names, or two kits can provide one each. The example entrypoint specifically expects `sbx-chrome` and `/opt/sbx-chromium/bin/sbx-browser-mcp`. Adapt it when swapping providers.
 
-After the first Docker Hub release, replace the two local paths in the environment file with `docker.io/olegselajev241/sbx-google-signin:0.2.0` and `docker.io/olegselajev241/sbx-youtube-studio:0.2.0`. Keep the Chromium provider. To compose the mixins manually with another agent, for example Codex, use a separate sandbox.
-
-```sh
-sbx run codex --name studio-codex --display \
-  --kit docker.io/olegselajev241/sbx-chromium-display:2.0.3 \
-  --kit ./google-signin \
-  --kit ./youtube-studio
-```
-
-## Switch visibility
-
-Keep the Wayland window minimized to retain the running process. To try headless mode, first finish any edits and pause agent work. Each command below **restarts Chromium**. The profile persists but tabs, unsaved work and authentication may be lost.
-
-```sh
-sbx exec studio-demo env SBX_CHROME_HEADLESS=1 sbx-chrome restart https://studio.youtube.com/
-sbx exec studio-demo sbx-chrome diag
-# To show the window again
-sbx exec studio-demo env SBX_CHROME_HEADLESS=0 sbx-chrome restart https://studio.youtube.com/
-```
-
 ## Access and troubleshooting
 
 - Use a low-privilege channel account. Processes running as the same guest user can access session data. The agent can act with the account's permissions and its model provider may receive content. Keep sensitive data out of prompts and logs.
-- The allowlist reflects a Studio analytics trial. It includes an Estonian Google sign-in endpoint. Other regions may prompt for additional domains. Inspect requests locally and approve only destinations needed for your task. Rotating video playback servers, uploads, support and ad networks are outside this example.
+- The Google list is pinned in [account-hosts.txt](google-signin/account-hosts.txt). Rotating video playback servers, uploads, support and ad networks are outside this example.
 - The workload, other kits and inherited SBX rules can permit additional hosts. Check the effective policy before relying on isolation. Keep raw logs private.
 - To pause the sandbox, run `sbx stop studio-demo`. To discard the demo and its local profile, sign out, then run `sbx env rm` from the repository root.
 
@@ -80,7 +64,7 @@ SBX builds the source kit during creation. For a separate local build, use Docke
 
 ```sh
 for kit in google-signin youtube-studio; do
-  docker buildx build --load --tag "local/sbx-$kit:0.2.0" \
+  docker buildx build --load --tag "local/sbx-$kit:0.2.1" \
     --file "$kit/$kit.yaml" "$kit"
 done
 ```
@@ -89,7 +73,7 @@ done
 
 1. Prepare `olegselajev241/sbx-google-signin` and `olegselajev241/sbx-youtube-studio` on Docker Hub with the intended visibility. Set repository variable `DOCKERHUB_USERNAME` and Actions secret `DOCKERHUB_TOKEN`. Use a token with push access to both repositories.
 2. Update both descriptor versions, the version in the Google provider declaration and examples together. Merge to main and wait for the build to pass.
-3. Tag that commit with the matching stable version. For the initial release run `git tag v0.2.0` and `git push origin v0.2.0`. This publishes both `0.2.0` and `latest`. Only release newer versions because each release moves `latest`.
+3. Tag that commit with the matching stable version. Only release newer versions because each release moves `latest`.
 4. Check the two platforms in the workflow output, then repeat the quickstart with the published reference and a fresh sandbox name.
 
 Apache-2.0. This independent example is unaffiliated with YouTube.

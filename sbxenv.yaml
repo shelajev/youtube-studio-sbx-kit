@@ -3,9 +3,9 @@ name: studio-demo
 agent: antigravity
 kits:
   - docker.io/sbx/antigravity:latest
-  - docker.io/olegselajev241/sbx-chromium-display:2.0.3
-  - ./google-signin
-  - ./youtube-studio
+  - docker.io/olegselajev241/sbx-chromium-display:2.1.0
+  - docker.io/olegselajev241/sbx-google-signin:0.2.1
+  - docker.io/olegselajev241/sbx-youtube-studio:0.2.1
 sandboxOptions:
   display: true
   skills: off

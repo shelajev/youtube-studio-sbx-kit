@@ -1,9 +1,24 @@
-# Google sign-in for SBX
+# Google sign-in for Docker Sandboxes
 
-Add `--kit ./google-signin` from the repository root alongside a browser and an application kit. The planned registry name is `docker.io/olegselajev241/sbx-google-signin:0.2.0`.
+If your site uses Google sign-in, add this kit to the sandbox that runs your browser. You still enter your own password and complete MFA. The kit adds Google account destinations to the network policy and gives the agent instructions to wait for you.
 
-The [descriptor](google-signin.yaml) grants HTTPS access to Google account endpoints seen in a Studio trial, including the Estonian endpoint, and two static asset hosts. The [instructions](context.md) leave authentication and consent to the person using the browser. The mixin supplies no browser, passwords, OAuth tokens or Gmail permissions. The resulting signed-in profile can still give applications and guest processes access to sensitive account data.
+Here's how I'd use it with YouTube Studio. You need Docker Sandboxes with Display support and a configured Codex agent.
 
-Keep application redirects with the application. For example, `accounts.youtube.com` belongs to Studio. For a service with optional Google login, select this mixin in the environment only when using Google. Require `google-signin` in the site descriptor only if every supported workflow needs it.
+```sh
+sbx run codex --name studio-review --display \
+  --kit docker.io/olegselajev241/sbx-chromium-display:2.1.0 \
+  --kit docker.io/olegselajev241/sbx-google-signin:0.2.1 \
+  --kit docker.io/olegselajev241/sbx-youtube-studio:0.2.1
+```
 
-This host list is a starting point for other sites. Check sign-in in a fresh browser, review blocked destinations individually and confirm the return to the intended application. A provider declaration validates composition only. It cannot verify authentication, tenant policy or session isolation.
+Open https://studio.youtube.com/ in the Chromium window and sign in. Studio handles its own redirects through accounts.youtube.com. If you build a kit for another site, put its redirects in that kit and keep Google sign-in separate.
+
+The Google kit contains no credentials. Processes in the sandbox can access the signed-in session. Choose an account with only the permissions the task needs.
+
+## Which domains does it allow?
+
+In Estonia I saw `accounts.google.ee`. In the UK you might get `accounts.google.co.uk`. You shouldn't have to interrupt sign-in to configure that difference.
+
+Version 0.2.1 includes 187 exact Google Accounts hostnames on port 443. I used [Google's list of domains](https://www.google.com/supported_domains) and the [regional sign-in pattern Google documents](https://support.google.com/chrome/a/answer/6334001?hl=en). The kit also allows `www.gstatic.com` and `ssl.gstatic.com` for static resources. Every process in the sandbox gets the network access. The kit doesn't add a wildcard for Google services.
+
+The list is fixed for this release. If a page still fails to load, run `sbx policy log studio-review --type network` to see which host was blocked. Keep the log private.
