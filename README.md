@@ -1,8 +1,8 @@
-# Which five videos brought in the most views?
+# Find your five most watched videos in YouTube Studio with Docker Sandboxes
 
 You can ask an agent to check YouTube Studio without giving it your everyday browser profile. This example starts a separate Chromium browser in Docker Sandboxes (SBX). You sign in yourself and pick the channel.
 
-The Studio kit adds network access to Studio and instructions for reporting video metrics. The Google kit handles sign-in destinations.
+The Chromium kit gives the agent a browser. The Studio kit adds network access to Studio and instructions for reporting video metrics. The Google kit handles sign-in destinations.
 
 Use a channel account with the least access you need. The agent can act with that account's permissions. Its model provider may receive page content. Asking for a report doesn't enforce read-only access.
 
@@ -23,9 +23,9 @@ SBX opens Chromium on your desktop and starts Codex in the terminal. Open https:
 
 Check the date range and one row against Studio.
 
-## Why are there so many Google domains?
+## Which Google sign-in domains can the sandbox reach?
 
-Google sign-in can send you to a regional host. I saw `accounts.google.ee` in Estonia. The Google sign-in kit includes 187 exact Google Accounts hostnames on port 443, so you don't have to guess which one the sign-in flow will use. This grants access to those hosts across the sandbox. It doesn't grant access to every service on google.com.
+Google sign-in can send you to a regional host. I saw `accounts.google.ee` in Estonia. The Google sign-in kit includes 187 exact Google Accounts hostnames on port 443, so you don't have to guess which one the sign-in flow will use. Every process in the sandbox can reach those hosts. It doesn't grant access to every service on google.com.
 
 ## Run the same kits with Antigravity
 
