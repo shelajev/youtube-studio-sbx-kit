@@ -14,7 +14,7 @@ Run this in your terminal to create a sandbox named `studio-review`.
 
 ```sh
 sbx run codex --name studio-review --display \
-  --kit docker.io/olegselajev241/sbx-chromium-display:2.2.1 \
+  --kit docker.io/olegselajev241/sbx-chromium-display:2.2.5 \
   --kit docker.io/olegselajev241/sbx-google-signin:0.2.2 \
   --kit docker.io/olegselajev241/sbx-youtube-studio:0.2.2
 ```
