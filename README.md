@@ -12,7 +12,7 @@ With a local SBX installation that supports Display and a configured Codex agent
 
 ```sh
 sbx run codex --name studio-review --display \
-  --kit docker.io/olegselajev241/sbx-chromium-display:2.1.0 \
+  --kit docker.io/olegselajev241/sbx-chromium-display:2.1.1 \
   --kit docker.io/olegselajev241/sbx-google-signin:0.2.1 \
   --kit docker.io/olegselajev241/sbx-youtube-studio:0.2.1
 ```
