@@ -30,3 +30,13 @@ Version 0.2.1 includes 187 exact Google Accounts hostnames on port 443. I used [
 The list is fixed for this release. If a page still fails to load, open another terminal on your computer and run `sbx policy log studio-review --type network` to see which host was blocked. Keep the log private because it can reveal the sites you visit.
 
 If you recognize a blocked hostname and have verified the site needs it, replace HOSTNAME in `sbx policy allow network --sandbox studio-review HOSTNAME:443`. This lets every process in that sandbox reach that host.
+
+## Use Google sign-in without YouTube
+
+Start a fresh sandbox with just the browser and Google sign-in kits. You can skip the YouTube channel requirement for this example.
+
+```sh
+sbx run codex --name google-login --display --kit docker.io/olegselajev241/sbx-chromium-display:2.1.1 --kit docker.io/olegselajev241/sbx-google-signin:0.2.1
+```
+
+In a second terminal, run `sbx policy allow network --sandbox google-login HOSTNAME:443` for the site you trust, replacing HOSTNAME with its exact domain. Repeat for any verified redirect host the site needs. Open the site in the sandbox browser and choose Google sign-in.

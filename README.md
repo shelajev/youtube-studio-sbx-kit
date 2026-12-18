@@ -31,7 +31,7 @@ Asking Codex for a report does not enforce read-only access.
 
 Google sign-in can send you to a regional host. I saw `accounts.google.ee` in Estonia. The Google sign-in kit includes 187 exact Google Accounts hostnames on port 443, so you don't have to guess which one the sign-in flow will use. Every process in the sandbox can reach those hosts. It doesn't grant access to every service on google.com.
 
-The Studio kit separately allows YouTube pages, account redirects, images and fonts. It does not add the rotating servers used for video playback.
+The Studio kit separately allows YouTube pages, account redirects, images and fonts. You can review analytics even if video playback is blocked. The kit leaves out the rotating hosts that serve video streams.
 
 ## Run the same kits with Antigravity
 
