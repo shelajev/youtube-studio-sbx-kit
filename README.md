@@ -37,8 +37,6 @@ The Studio kit separately allows YouTube pages, account redirects, images and fo
 
 If you have this checkout and model access for Antigravity, run `sbx env run` from the repository root. Review the plan before accepting it. [sbxenv.yaml](sbxenv.yaml) pulls all three kits from Docker Hub and mounts no workspace. It registers the Chrome DevTools MCP server if needed and opens Studio on first launch. Use the same command to return to the sandbox.
 
-The regular window is the default for Studio because sign-in can open popups. On macOS, if you want to close the window while the agent keeps working, try the [experimental detachable display](https://hub.docker.com/r/olegselajev241/sbx-chromium-display) in a separate sandbox. The bridge currently handles one window.
-
 ## Compose the browser, identity provider and application
 
 | Mixin | Purpose |
