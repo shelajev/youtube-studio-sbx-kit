@@ -12,9 +12,9 @@ Run this in your terminal to create a sandbox named `studio-review`.
 
 ```sh
 sbx run codex --name studio-review --display \
-  --kit docker.io/olegselajev241/sbx-chromium-display:2.2.5 \
-  --kit docker.io/olegselajev241/sbx-google-signin:0.2.3 \
-  --kit docker.io/olegselajev241/sbx-youtube-studio:0.2.3
+  --kit docker.io/olegselajev241/sbx-chromium-display:2.2.6 \
+  --kit docker.io/olegselajev241/sbx-google-signin:0.2.4 \
+  --kit docker.io/olegselajev241/sbx-youtube-studio:0.2.4
 ```
 
 Open https://studio.youtube.com/ in sandbox Chromium and sign in yourself.
@@ -60,7 +60,7 @@ SBX builds the source kit during creation. For a separate local build, use Docke
 
 ```sh
 for kit in google-signin youtube-studio; do
-  docker buildx build --load --tag "local/sbx-$kit:0.2.3" \
+  docker buildx build --load --tag "local/sbx-$kit:0.2.4" \
     --file "$kit/$kit.yaml" "$kit"
 done
 ```
