@@ -1,31 +1,23 @@
-# Find your five most watched videos with the YouTube Studio kit
+# YouTube Studio in Docker Sandboxes
 
-This kit lets a coding agent reach YouTube Studio and gives it instructions for reviewing videos. Try asking which five videos got the most views in the last 90 days. You sign in to a separate browser, so you can leave your everyday browser profile out of the task.
-
-Docker Sandboxes (SBX) runs a coding agent in a separate environment on your computer. A kit adds something to that environment, such as a browser or instructions for a particular site.
+Access YouTube Studio in a separate Chromium profile with Google sign-in.
 
 For this example, [install Docker Sandboxes](https://docs.docker.com/ai/sandboxes/) on a machine that supports its Display feature. The command below starts Codex, an AI agent you talk to in the terminal. You'll need access to Codex. Follow its sign-in prompt if this is your first run. SBX opens Chromium on your desktop. Codex connects to that same browser through a tool called Chrome DevTools MCP. You can sign in yourself and then ask Codex to work in the tab you just opened.
 
 You'll need access to a YouTube channel for this example. Choose an account with only the permissions you need. The agent can act with those permissions and its model provider may receive page content.
 
-SBX restricts which websites the sandbox can reach. The first kit supplies Chromium. The second adds Google sign-in pages to the list of allowed sites. The third adds YouTube Studio and gives Codex instructions for reviewing videos.
+SBX restricts which websites the sandbox can reach. The first kit supplies Chromium. The second adds Google sign-in pages to the list of allowed sites. The third adds YouTube Studio.
 
 Run this in your terminal to create a sandbox named `studio-review`.
 
 ```sh
 sbx run codex --name studio-review --display \
   --kit docker.io/olegselajev241/sbx-chromium-display:2.2.5 \
-  --kit docker.io/olegselajev241/sbx-google-signin:0.2.2 \
-  --kit docker.io/olegselajev241/sbx-youtube-studio:0.2.2
+  --kit docker.io/olegselajev241/sbx-google-signin:0.2.3 \
+  --kit docker.io/olegselajev241/sbx-youtube-studio:0.2.3
 ```
 
-Open https://studio.youtube.com/ in Chromium, complete sign-in and any verification yourself and select your channel. In the terminal, ask Codex this question.
-
-> Which five published videos got the most views in the last 90 days? Give me the exact dates, views, watch hours and click-through rate. Flag missing values. Use only Studio and leave the channel unchanged.
-
-Check the date range and one row against Studio.
-
-Asking Codex for a report does not enforce read-only access.
+Open https://studio.youtube.com/ in sandbox Chromium and sign in yourself.
 
 ## Which sites can the sandbox reach?
 
@@ -43,7 +35,7 @@ If you have this checkout and model access for Antigravity, run `sbx env run` fr
 |---|---|
 | [Chromium](https://github.com/shelajev/chromium-display-sbx-kit) | Provides `chromium` and `chrome-devtools-mcp`. |
 | [Google sign-in](google-signin/README.md) | Provides `google-signin` through Google account destinations and instructions for manual authentication. |
-| [YouTube Studio](youtube-studio/youtube-studio.yaml) | Requires all three capabilities and adds YouTube account, dashboard and channel resources plus analytics guidance. |
+| [YouTube Studio](youtube-studio/youtube-studio.yaml) | Requires Chromium and Google sign-in and adds access to YouTube account, dashboard and channel resources. |
 
 SBX checks the selected set at creation. It does not retrieve a provider for you.
 
@@ -68,7 +60,7 @@ SBX builds the source kit during creation. For a separate local build, use Docke
 
 ```sh
 for kit in google-signin youtube-studio; do
-  docker buildx build --load --tag "local/sbx-$kit:0.2.2" \
+  docker buildx build --load --tag "local/sbx-$kit:0.2.3" \
     --file "$kit/$kit.yaml" "$kit"
 done
 ```

@@ -1,15 +1,14 @@
 # syntax=docker/sandbox-kit:3
 schemaVersion: "3"
 kind: mixin
-displayName: YouTube Studio channel review
-description: Review videos and channel analytics in a dedicated Chromium profile after manual sign-in.
+displayName: YouTube Studio
+description: Access YouTube Studio, channel content and analytics in sandbox Chromium.
 sourceUrl: https://github.com/shelajev/youtube-studio-sbx-kit
 licenses: [Apache-2.0]
-version: "0.2.2"
+version: "0.2.3"
 requires:
   - chromium
   - google-signin
-  - chrome-devtools-mcp
 capabilities:
   - type: com.docker.sandbox/network-policy@1
     config:
@@ -26,6 +25,3 @@ capabilities:
           - i.ytimg.com:443
           - i9.ytimg.com:443
           - yt3.ggpht.com:443
-  - type: com.docker.sandbox/agent-context@1
-    config:
-      contentFile: ./context.md
