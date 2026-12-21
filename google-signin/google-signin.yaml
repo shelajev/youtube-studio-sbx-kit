@@ -5,9 +5,9 @@ displayName: Google sign-in for browser workflows
 description: Google Accounts destinations for manual sign-in across regions, plus two static resource hosts.
 sourceUrl: https://github.com/shelajev/youtube-studio-sbx-kit
 licenses: [Apache-2.0]
-version: "0.2.3"
+version: "0.2.4"
 provides:
-  - google-signin@0.2.3
+  - google-signin@0.2.4
 capabilities:
   - type: com.docker.sandbox/network-policy@1
     config:
