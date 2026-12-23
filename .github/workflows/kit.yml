@@ -1,7 +1,6 @@
 name: Build and release Google sign-in and Studio
 
 on:
-  pull_request:
   push:
     branches: [main]
     tags: ['v*']

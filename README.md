@@ -65,7 +65,7 @@ for kit in google-signin youtube-studio; do
 done
 ```
 
-[GitHub Actions](.github/workflows/kit.yml) checks Linux amd64 and arm64 on pull requests and pushes to main. Those builds do not publish. Before releasing, test the checkout with a fresh sandbox as above.
+[GitHub Actions](.github/workflows/kit.yml) checks Linux amd64 and arm64 on pushes to main. Those builds do not publish. Before releasing, test the checkout with a fresh sandbox as above.
 
 1. Prepare `olegselajev241/sbx-google-signin` and `olegselajev241/sbx-youtube-studio` on Docker Hub with the intended visibility. Set repository variable `DOCKERHUB_USERNAME` and Actions secret `DOCKERHUB_TOKEN`. Use a token with push access to both repositories.
 2. Update both descriptor versions, the version in the Google provider declaration and examples together. Merge to main and wait for the build to pass.
